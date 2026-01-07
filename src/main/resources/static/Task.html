@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tasks Manager</title>
+    <style>
+    header{
+     display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+    }
+    article{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:50px;
+    }
+    button{
+    padding:10px;
+    color:white;
+    background-color:orange;
+    border:none;
+    border-radius:5px;
+    font-size:20px;
+    }
+    section{
+     display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-top:50px;
+     }   
+     th{
+     font-size:20px;
+     }
+     td{
+     font-size:18px;
+     }
+    </style>
+    
+</head>
+<body>
+	<header>
+	<h1>Tasks</h1>
+	</header>
+	
+	<article>
+	<button id="alltasks">All Tasks</button>
+	<button id="completedtasks">Completed Tasks</button>
+	<button id="uncompletedtasks">Uncompleted Tasks</button>
+	</article>
+	
+	<section>
+	<table id="tasktable" rules="all" cellpadding=25px>
+	<thead>
+	<tr>
+	<th>id</th>
+	<th>Title</th>
+	<th>Status</th>
+	</tr>
+	</thead>
+	<tbody></tbody>
+	</table>
+	</section>
+</body>
+<script>
+	function renderTasks(tasks){
+		const tbody = document.querySelector('#tasktable tbody');
+		tbody.innerHTML = '';
+		
+		tasks.forEach(task =>{
+			const tr = document.createElement('tr');
+		tr.innerHTML = `
+		<td>${task.id}</td>
+		<td>${task.title}</td>
+		<td>${task.completed ? 'Yes':'No'}</td>
+		`;
+		tbody.appendChild(tr);
+		});
+	}
+	
+	// Fetch all tasks
+	async function loadTasks() {
+	    try {
+	      const res = await fetch('/api/tasks'); // change if your endpoint is different
+	      const json = await res.json();
+	      renderTasks(json.data);
+	    } catch (error) {
+	      console.error('Error fetching tasks:', error);
+	    }
+	}
+	 // Fetch all completed tasks
+	    async function loadCompleted() {
+	        try {
+	          const res = await fetch('/api/tasks/completed'); // change if your endpoint is different
+	          const json = await res.json();
+	          renderTasks(json.data);
+	        } catch (error) {
+	          console.error('Error fetching tasks:', error);
+	        }
+	      }
+	 // Fetch uncompleted tasks
+	    async function loadUncompleted() {
+	      try {
+	        const res = await fetch('/api/tasks/uncompleted');
+	        const json = await res.json();
+	        renderTasks(json.data);
+	      } catch (error) {
+	        console.error('Error fetching uncompleted tasks:', error);
+	      }
+	 }
+	 // Add event listeners to buttons
+	 document.getElementById('alltasks').addEventListener('click',loadTasks);
+	 document.getElementById('completedtasks').addEventListener('click',loadCompleted);
+	 document.getElementById('uncompletedtasks').addEventListener('click',loadUncompleted);
+	 window.onload = loadTasks;
+</script>
+</html>
